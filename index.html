@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Surprise for You 🎁</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; overflow: hidden;
+    display: grid; place-items: center;
+    font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+    color: white; text-align: center;
+    background: radial-gradient(circle at top, #34206b, #100d2b 65%, #080719);
+  }
+  .scene { width: min(92vw, 560px); padding: 28px 16px; position: relative; }
+  h1 { font-size: clamp(1.5rem, 5vw, 2.3rem); margin: 0 0 12px; }
+  .hint { opacity: .8; margin: 0 0 42px; }
+  .gift-wrap {
+    width: 230px; height: 205px; margin: 0 auto;
+    position: relative; cursor: pointer; outline: none;
+    filter: drop-shadow(0 18px 22px #0008);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .box {
+    position: absolute; bottom: 0; left: 10px; width: 210px; height: 140px;
+    border-radius: 8px 8px 14px 14px;
+    background: linear-gradient(135deg, #ff4f75, #d91855);
+    border: 2px solid #ff9bb0;
+  }
+  .box::before {
+    content: ""; position: absolute; left: 82px; top: 0; width: 42px; height: 100%;
+    background: linear-gradient(90deg, #ffe78a, #fff3bd, #ffc83e);
+  }
+  .lid {
+    position: absolute; z-index: 2; top: 43px; left: 0; width: 230px; height: 42px;
+    border-radius: 8px; border: 2px solid #ff9bb0;
+    background: linear-gradient(135deg, #ff7892, #ed245f);
+    transform-origin: 18px 34px; transition: transform .85s cubic-bezier(.2,.8,.2,1);
+  }
+  .lid::before {
+    content: ""; position: absolute; left: 92px; top: 0; width: 42px; height: 100%;
+    background: linear-gradient(90deg, #ffe78a, #fff3bd, #ffc83e);
+  }
+  .bow {
+    position: absolute; z-index: 3; top: 10px; left: 83px; width: 64px; height: 43px;
+  }
+  .bow::before, .bow::after {
+    content: ""; position: absolute; width: 35px; height: 25px; top: 0;
+    border: 8px solid #ffd85b; border-radius: 50% 50% 8px 50%;
+  }
+  .bow::before { left: 0; transform: rotate(25deg); }
+  .bow::after { right: 0; transform: scaleX(-1) rotate(25deg); }
+  .bow span { position:absolute; left:25px; top:17px; width:16px; height:16px; border-radius:50%; background:#fff0a8; }
+  .gift-wrap.open .lid { transform: translate(-18px,-82px) rotate(-28deg); }
+  .gift-wrap.open .bow { animation: bowFly .8s forwards; }
+  @keyframes bowFly { to { transform: translate(35px,-115px) rotate(35deg); opacity:0; } }
+  .message {
+    opacity: 0; transform: translateY(28px) scale(.55);
+    font-size: clamp(2.8rem, 13vw, 5.8rem); font-weight: 1000;
+    letter-spacing: .06em; line-height: 1.05; margin-top: 38px;
+    color: #ffe879; text-shadow: 0 5px 0 #f05a9b, 0 0 28px #ffcf58;
+  }
+  .message.show { animation: pop .85s cubic-bezier(.15,1.6,.35,1) .35s forwards; }
+  @keyframes pop { 60% { opacity:1; transform:translateY(-8px) scale(1.12); } 100% { opacity:1; transform:translateY(0) scale(1); } }
+  .again { display:none; margin-top:26px; border:0; border-radius:30px; padding:12px 22px; font-weight:700; background:#fff; color:#34206b; cursor:pointer; }
+  .again.show { display:inline-block; }
+  .confetti { position:fixed; top:-25px; z-index:5; pointer-events:none; animation: fall var(--dur) linear forwards; }
+  @keyframes fall { to { transform:translate3d(var(--drift),110vh,0) rotate(900deg); opacity:.95; } }
+  .sparkle { position:fixed; z-index:4; pointer-events:none; font-size:clamp(24px,6vw,48px); animation: burst 1.5s ease-out forwards; }
+  @keyframes burst { 0% { transform:translate(0,0) scale(.2) rotate(0); opacity:0; } 20% {opacity:1;} 100% { transform:translate(var(--x),var(--y)) scale(1.5) rotate(180deg); opacity:0; } }
+  .footer { margin-top: 20px; font-size: .8rem; opacity: .55; }
+</style>
+</head>
+<body>
+<main class="scene">
+  <h1>A little surprise is waiting for you…</h1>
+  <p class="hint" id="hint">Tap the gift box to open it 🎁</p>
+  <div class="gift-wrap" id="gift" role="button" tabindex="0" aria-label="Open the surprise gift">
+    <div class="lid"></div><div class="bow"><span></span></div><div class="box"></div>
+  </div>
+  <div class="message" id="message">BE<br>HAPPY!</div>
+  <button class="again" id="again">Celebrate again ✨</button>
+  <div class="footer">Made just to bring you a little happiness 💛</div>
+</main>
+<script>
+const gift = document.getElementById('gift');
+const message = document.getElementById('message');
+const hint = document.getElementById('hint');
+const again = document.getElementById('again');
+let opened = false;
+function celebrate() {
+  if (opened) return;
+  opened = true;
+  gift.classList.add('open');
+  hint.textContent = 'SURPRISE!!! 🎉';
+  message.classList.add('show');
+  again.classList.add('show');
+  const emojis = ['🎉','🎊','✨','💛','🥳','🎈','⭐'];
+  for (let i = 0; i < 85; i++) {
+    const bit = document.createElement('span');
+    bit.className = 'confetti';
+    bit.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    bit.style.left = Math.random() * 100 + 'vw';
+    bit.style.setProperty('--dur', (2.2 + Math.random() * 3.2) + 's');
+    bit.style.setProperty('--drift', (Math.random() * 240 - 120) + 'px');
+    bit.style.animationDelay = (Math.random() * .9) + 's';
+    bit.style.fontSize = (18 + Math.random() * 24) + 'px';
+    document.body.appendChild(bit);
+    setTimeout(() => bit.remove(), 7000);
+  }
+  for (let i = 0; i < 18; i++) {
+    const star = document.createElement('span');
+    star.className = 'sparkle';
+    star.textContent = ['🎉','✨','🎊'][i % 3];
+    star.style.left = '50vw'; star.style.top = '45vh';
+    star.style.setProperty('--x', (Math.random() * 520 - 260) + 'px');
+    star.style.setProperty('--y', (Math.random() * 420 - 210) + 'px');
+    document.body.appendChild(star);
+    setTimeout(() => star.remove(), 1700);
+  }
+}
+gift.addEventListener('click', celebrate);
+gift.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); celebrate(); }});
+again.addEventListener('click', () => {
+  opened = false; gift.classList.remove('open'); message.classList.remove('show');
+  again.classList.remove('show'); hint.textContent = 'Tap the gift box to open it 🎁';
+});
+</script>
+</body>
+</html>
